@@ -70,3 +70,26 @@ python -m src.producer --interval 1.0 --count 25
 
 - **Swagger UI:** `http://localhost:8000/docs`
 - **MLflow UI:** `http://localhost:5000`
+
+## Key Engineering Highlights
+
+* **Low-Latency Scoring (~10–20ms):** FastAPI loads the trained XGBoost model and SHAP `TreeExplainer` once at startup so incoming transactions are scored without reloading artifacts per request.
+* **Explainable AI (SHAP):** Instead of returning a black-box score, `/predict` computes per-transaction SHAP values and returns the top 5 risk factors (`increases_risk` / `decreases_risk`) so analysts can see *why* a payment was flagged.
+* **Decoupled Streaming Architecture:** Apache Kafka separates transaction ingestion (`transactions`), real-time scoring (`consumer.py` → FastAPI), and alerting (`fraud_alerts`), mirroring how production payment pipelines handle spikes.
+* **Experiment Tracking (MLflow):** Training runs automatically log hyperparameters, evaluation metrics (`roc_auc`, `pr_auc`, `precision`, `recall`, `f1_score`), and serialized model artifacts for reproducibility.
+
+## Tech Stack
+
+| Layer | Technology |
+| :--- | :--- |
+| **Model & Explainability** | XGBoost, SHAP, Scikit-learn, Pandas |
+| **API Serving** | FastAPI, Uvicorn, Pydantic |
+| **Streaming** | Apache Kafka (`kafka-python-ng`), Zookeeper |
+| **MLOps & Tracking** | MLflow |
+| **Containerization** | Docker, Docker Compose |
+
+## Future Improvements
+
+* Add realistic overlapping edge cases to `src/data_generator.py` (since clean synthetic data currently yields `1.0` metrics).
+* Persist flagged transactions and SHAP explanations into PostgreSQL for analyst dashboards.
+* Add automated CI/CD checks (GitHub Actions) to run `pytest` on every push.
