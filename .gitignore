@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.env
+.venv/
+venv/
+mlruns/
+artifacts/
+*.pkl
+*.joblib
+*.json
+!.vscode/settings.json
+.DS_Store
